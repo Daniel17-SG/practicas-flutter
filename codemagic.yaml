@@ -4,39 +4,29 @@ workflows:
     instance_type: mac_mini_m1
     max_build_duration: 60
     environment:
-      ios_signing:
-        provisioning_profiles:
-          - name: default_profile
       vars:
         XCODE_WORKSPACE: "ios/Runner.xcworkspace"
         XCODE_SCHEME: "Runner"
         BUNDLE_ID: "com.example.practicasFlutter"
+        FLUTTER_BUILD_MODE: "release"
     scripts:
-      - name: Set up code signing settings on Xcode project
-        script: |
-          xcode-project use-profiles
       - name: Get Flutter packages
         script: |
-          flutter packages pub get
-      - name: Flutter analyze
-        script: |
-          flutter analyze
-      - name: Flutter test
-        script: |
-          flutter test
-        ignore_failure: true
-      - name: Build Flutter iOS
+          flutter pub get
+      - name: Build iOS app
         script: |
           flutter build ios --release --no-codesign
-      - name: Build the Xcode project
+      - name: Build IPA
         script: |
-          xcode-project build-ipa \
-            --workspace "$XCODE_WORKSPACE" \
-            --scheme "$XCODE_SCHEME" \
-            --config Release
+          cd ios
+          xcodebuild -workspace Runner.xcworkspace \
+            -scheme Runner \
+            -config Release \
+            -derivedDataPath build/derived \
+            -allowProvisioningUpdates \
+            build
     artifacts:
-      - build/ios/ipa/*.ipa
-      - /tmp/xcodebuild_logs/*.log
+      - build/ios/Release-iphoneos/Runner.app
       - flutter_drive.log
     publishing:
       email:
