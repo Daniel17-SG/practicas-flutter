@@ -28,7 +28,3 @@ workflows:
     artifacts:
       - build/ios/Release-iphoneos/Runner.app
       - flutter_drive.log
-    publishing:
-      email:
-        recipients:
-          - $PERSONAL_EMAIL
