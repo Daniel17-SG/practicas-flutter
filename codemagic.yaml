@@ -2,29 +2,21 @@ workflows:
   ios-workflow:
     name: iOS Workflow
     instance_type: mac_mini_m1
-    max_build_duration: 60
+    max_build_duration: 120
     environment:
       vars:
-        XCODE_WORKSPACE: "ios/Runner.xcworkspace"
-        XCODE_SCHEME: "Runner"
-        BUNDLE_ID: "com.example.practicasFlutter"
         FLUTTER_BUILD_MODE: "release"
     scripts:
-      - name: Get Flutter packages
+      - name: Install Flutter packages
         script: |
           flutter pub get
-      - name: Build iOS app
+      - name: Build iOS IPA
         script: |
-          flutter build ios --release --no-codesign
-      - name: Build IPA
-        script: |
-          cd ios
-          xcodebuild -workspace Runner.xcworkspace \
-            -scheme Runner \
-            -config Release \
-            -derivedDataPath build/derived \
-            -allowProvisioningUpdates \
-            build
+          flutter build ipa --release --obfuscate --split-debug-info=build/app/outputs/symbols
     artifacts:
-      - build/ios/Release-iphoneos/Runner.app
-      - flutter_drive.log
+      - build/ios/ipa/*.ipa
+      - build/app/outputs/symbols
+    publishing:
+      slack:
+        channel: '#flutter-builds'
+        notify_on_build_start: true
